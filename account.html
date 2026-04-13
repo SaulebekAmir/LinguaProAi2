@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinguaProAI - Client Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--teal:#00C896;--teal-dim:#00a87e;--dark:#0a0f0e;--dark2:#111a18;--dark3:#1a2622;--muted:#4a6560;--text:#e8f0ee;--text-dim:#7a9e98;--border:rgba(0,200,150,.15)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;padding:1.4rem}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,200,150,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,150,.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+    .shell{position:relative;z-index:1;max-width:1100px;margin:0 auto}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--dark2);border:1px solid var(--border);border-radius:14px;padding:1rem}
+    .logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800}.logo span{color:var(--teal)}
+    .actions{display:flex;gap:.6rem;flex-wrap:wrap}
+    .btn{border:none;border-radius:8px;padding:.68rem .95rem;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer}
+    .btn.main{background:var(--teal);color:var(--dark)}.btn.main:hover{background:var(--teal-dim)}
+    .btn.outline{background:transparent;color:var(--text-dim);border:1px solid var(--border)}.btn.outline:hover{color:var(--text);border-color:var(--teal)}
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-top:1rem}
+    .card{background:var(--dark2);border:1px solid var(--border);border-radius:14px;padding:1rem}
+    h1,h2,h3{font-family:'Syne',sans-serif}
+    h1{font-size:1.5rem;margin-bottom:.5rem}
+    .sub{color:var(--text-dim);margin-bottom:.9rem}
+    .meta{display:grid;gap:.6rem}
+    .row{display:flex;justify-content:space-between;gap:.7rem;font-size:.94rem}
+    .label{color:var(--text-dim)}
+    .value{color:var(--text)}
+    select{width:100%;background:var(--dark3);color:var(--text);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.66rem .72rem;outline:none}
+    .sessions{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.9rem}
+    .session{border:1px solid var(--border);border-radius:10px;padding:.75rem;background:var(--dark3);cursor:pointer}
+    .session.active{border-color:rgba(0,200,150,.45);background:rgba(0,200,150,.08)}
+    .session.locked{opacity:.6;cursor:not-allowed}
+    .st{font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.06em}
+    .sn{font-family:'Syne',sans-serif;font-size:.98rem;margin:.2rem 0}
+    .sd{font-size:.82rem;color:var(--text-dim)}
+    .lessons{display:grid;gap:.55rem;margin-top:.9rem}
+    .lesson{border:1px solid var(--border);border-radius:9px;padding:.7rem;background:var(--dark3)}
+    .lesson.done{border-color:rgba(0,200,150,.45);background:rgba(0,200,150,.08)}
+    .lesson-head{display:flex;justify-content:space-between;gap:.7rem}
+    .lesson-title{font-size:.92rem}
+    .pill{font-size:.72rem;padding:.16rem .42rem;border-radius:999px;background:rgba(0,200,150,.12);border:1px solid rgba(0,200,150,.22);color:var(--teal)}
+    .pill.rev{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--text-dim)}
+    .lesson-note{font-size:.82rem;color:var(--text-dim);margin-top:.35rem}
+    .lesson-foot{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.5rem}
+    .small{font-size:.78rem;color:var(--muted)}
+    .mark{background:var(--teal);color:var(--dark);border:none;border-radius:7px;padding:.36rem .6rem;font-size:.78rem;font-weight:700;cursor:pointer}
+    .mark[disabled]{opacity:.6;cursor:default}
+    .lesson-modal{position:fixed;inset:0;background:rgba(4,8,7,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:1rem;z-index:999}
+    .lesson-modal.show{display:flex}
+    .lesson-panel{width:min(900px,96vw);max-height:92vh;overflow:auto;border:1px solid var(--border);border-radius:12px;background:var(--dark2);padding:1rem}
+    .lesson-top{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:.55rem}
+    .close-btn{background:transparent;color:var(--text-dim);border:1px solid var(--border);border-radius:8px;padding:.3rem .65rem;cursor:pointer}
+    .close-btn:hover{border-color:var(--teal);color:var(--teal)}
+    .player h3{font-size:1.02rem;margin-bottom:.45rem}
+    .player p{font-size:.9rem;color:var(--text-dim);line-height:1.5}
+    .qbox{margin-top:.75rem;padding:.7rem;border:1px solid var(--border);border-radius:10px;background:var(--dark2)}
+    .qtitle{font-size:.88rem;margin-bottom:.5rem}
+    .opts{display:grid;gap:.35rem}
+    .opt{border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--text);padding:.45rem .55rem;border-radius:7px;text-align:left;cursor:pointer;font-size:.84rem}
+    .opt:hover{border-color:rgba(0,200,150,.45)}
+    .opt.good{border-color:rgba(0,200,150,.5);background:rgba(0,200,150,.1);color:var(--teal)}
+    .opt.bad{border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.12);color:#ffb3b3}
+    .player-foot{margin-top:.75rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .feedback{font-size:.84rem;color:var(--text-dim)}
+    .finish-btn{background:var(--teal);color:var(--dark);border:none;border-radius:8px;padding:.5rem .75rem;font-weight:700;cursor:pointer}
+    .finish-btn[disabled]{opacity:.5;cursor:default}
+    @media(max-width:940px){.grid{grid-template-columns:1fr}.sessions{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="logo">Lingua<span>Pro</span>AI</div>
+      <div class="actions">
+        <button class="btn outline" id="logoutBtn" type="button">Log out</button>
+        <button class="btn main" type="button" onclick="window.location.href='index.html'">Back to home</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <h1 id="welcome">Welcome</h1>
+        <p class="sub">3 sessions per client, 12 lessons in each session. Difficulty increases slowly from fundamentals to advanced workplace communication.</p>
+        <div class="meta">
+          <div class="row"><span class="label">Email</span><span class="value" id="emailVal">-</span></div>
+          <div class="row"><span class="label">Track</span><span class="value" id="trackVal">-</span></div>
+          <div class="row"><span class="label">Overall progress</span><span class="value" id="progressVal">0 / 36 lessons</span></div>
+          <div class="row"><span class="label">Current lesson</span><span class="value" id="currentVal">Session 1, Lesson 1</span></div>
+        </div>
+      </article>
+
+      <aside class="card">
+        <h2 style="font-size:1.05rem;margin-bottom:.5rem">Client settings</h2>
+        <label class="small" for="trackSelect">Major track</label>
+        <select id="trackSelect">
+          <option value="engineering-german">Engineering - German</option>
+          <option value="healthcare-korean">Healthcare - Korean</option>
+          <option value="finance-mandarin">Finance - Mandarin</option>
+          <option value="legal-french">Legal - French</option>
+        </select>
+        <p class="small" style="margin-top:.6rem">Session 2 and Session 3 each start with 3 revision lessons from previous learning.</p>
+      </aside>
+    </section>
+
+    <section class="card" style="margin-top:1rem">
+      <h2 style="font-size:1.15rem">Sessions</h2>
+      <div class="sessions" id="sessions"></div>
+      <div class="lessons" id="lessons"></div>
+    </section>
+  </main>
+  <div class="lesson-modal" id="lessonModal">
+    <div class="lesson-panel">
+      <div class="lesson-top">
+        <h2 style="font-size:1.03rem">Lesson player</h2>
+        <button type="button" class="close-btn" onclick="closeLesson()">Close</button>
+      </div>
+      <div class="player" id="lessonPlayer"></div>
+    </div>
+  </div>
+
+  <script>
+    var TRACK_LABELS = {
+      'engineering-german': 'Engineering - German',
+      'healthcare-korean': 'Healthcare - Korean',
+      'finance-mandarin': 'Finance - Mandarin',
+      'legal-french': 'Legal - French'
+    };
+
+    var CURRICULUM = {
+      'engineering-german': [
+        { topic: 'Shop Floor Basics', lessons: [
+          ['Workplace Greetings and Roles','A1','Simple introductions in a production team.',false],
+          ['Tools and Equipment Names','A1','Name core tools and ask for them politely.',false],
+          ['Safety Rules Essentials','A1','Understand basic warnings and safety signs.',false],
+          ['Numbers Dimensions and Units','A1','Read dimensions and standard metric units.',false],
+          ['Simple Quality Vocabulary','A1','Describe good and defective parts.',false],
+          ['Shift Schedule Communication','A1+','Talk about shift times and handovers.',false],
+          ['Machine Start Stop Commands','A1+','Use routine machine operation phrases.',false],
+          ['Material Request Phrases','A1+','Ask for materials and quantities clearly.',false],
+          ['Basic Maintenance Notes','A2','Report routine maintenance needs.',false],
+          ['Delivery Deadline Basics','A2','Discuss simple deadlines and urgency.',false],
+          ['Production Delay Explanation','A2','Explain common delay reasons.',false],
+          ['Session 1 Practical Drill','A2','Combine vocabulary in short workplace dialogues.',false]
+        ]},
+        { topic: 'Quality and Coordination', lessons: [
+          ['Revision Sprint: Safety and Tools','A2','Review Session 1 key terms and commands.',true],
+          ['Revision Sprint: Quality and Defects','A2','Refresh defect description and QC phrases.',true],
+          ['Revision Sprint: Deadlines and Handover','A2','Consolidate timing and reporting language.',true],
+          ['Tolerance and Specification Terms','A2','Discuss tolerance and specification limits.',false],
+          ['Root Cause Conversation','A2+','Describe probable causes of failures.',false],
+          ['Supplier Update Calls','A2+','Handle short status calls with suppliers.',false],
+          ['Escalating a Critical Issue','B1','Escalate delays and quality risks clearly.',false],
+          ['Meeting Action Items','B1','Assign tasks and confirm ownership.',false],
+          ['Risk Assessment Language','B1','Use risk probability and impact statements.',false],
+          ['Change Request Discussion','B1','Propose and negotiate engineering changes.',false],
+          ['Cross Team Clarification','B1','Resolve misunderstandings with precise language.',false],
+          ['Session 2 Simulation','B1','Run a quality incident debrief in German.',false]
+        ]},
+        { topic: 'Project Leadership Communication', lessons: [
+          ['Revision Sprint: QC Incident Vocabulary','B1','Review Session 2 failure-response terms.',true],
+          ['Revision Sprint: Supplier Negotiation','B1','Revisit supplier update and escalation dialogue.',true],
+          ['Revision Sprint: Risks and Actions','B1','Refresh risk and action-plan structures.',true],
+          ['Advanced Technical Briefing','B1+','Explain technical constraints to stakeholders.',false],
+          ['Negotiating Delivery Tradeoffs','B1+','Balance time cost and quality tradeoffs.',false],
+          ['Presenting Test Results','B1+','Present evidence and conclusions clearly.',false],
+          ['Contract Specification Alignment','B2','Discuss compliance with contract specs.',false],
+          ['Leading a Project Kickoff','B2','Open and structure a multi-team kickoff.',false],
+          ['Dispute Resolution Language','B2','Handle conflict professionally in meetings.',false],
+          ['Client Facing Technical Update','B2','Deliver concise external status updates.',false],
+          ['Executive Summary Skills','B2','Summarize engineering status for leadership.',false],
+          ['Session 3 Capstone Meeting','B2','Lead an end-to-end project review in German.',false]
+        ]}
+      ],
+      'healthcare-korean': [
+        { topic: 'Clinical Communication Foundations', lessons: [
+          ['Hospital Introductions and Roles','A1','Introduce yourself and understand team roles.',false],
+          ['Patient Identity and Basic Questions','A1','Confirm identity and ask basic intake questions.',false],
+          ['Vital Signs Vocabulary','A1','Use terms for pulse temperature and pressure.',false],
+          ['Pain and Symptom Basics','A1+','Ask patients to describe pain and symptoms.',false],
+          ['Medication Timing Phrases','A1+','Explain routine medication schedules.',false],
+          ['Simple Bedside Instructions','A1+','Give clear movement and safety instructions.',false],
+          ['Nurse Handover Essentials','A2','Report core patient status between shifts.',false],
+          ['Emergency Alert Phrases','A2','Use urgent language for immediate response.',false],
+          ['Family Communication Basics','A2','Share simple updates with family members.',false],
+          ['Lab Result Core Terms','A2','Understand common lab-related instructions.',false],
+          ['Discharge Basic Guidance','A2','Explain home-care basics after discharge.',false],
+          ['Session 1 Care Drill','A2','Practice a full mini patient handover.',false]
+        ]},
+        { topic: 'Acute Care and Handover Accuracy', lessons: [
+          ['Revision Sprint: Vitals and Symptoms','A2','Review Session 1 patient status language.',true],
+          ['Revision Sprint: Medication and Bedside','A2','Refresh instruction and medication phrases.',true],
+          ['Revision Sprint: Handover Structure','A2','Reinforce concise nurse handover format.',true],
+          ['Unstable Patient Reporting','A2+','Communicate deterioration quickly and clearly.',false],
+          ['Pre Op Consent Communication','A2+','Guide consent process with correct wording.',false],
+          ['ICU Status Escalation','B1','Report critical changes in ICU context.',false],
+          ['Post Op Monitoring Language','B1','Describe recovery progress and warning signs.',false],
+          ['Interdisciplinary Case Discussion','B1','Coordinate with doctors and specialists.',false],
+          ['Procedure Preparation Checklist','B1','Confirm preparation steps with accuracy.',false],
+          ['Complication Risk Explanation','B1','Explain potential complications professionally.',false],
+          ['Patient Education for Safety','B1','Teach patients preventive care instructions.',false],
+          ['Session 2 Emergency Simulation','B1','Handle a full emergency handover scenario.',false]
+        ]},
+        { topic: 'Advanced Clinical Team Communication', lessons: [
+          ['Revision Sprint: Acute Escalation Terms','B1','Review emergency and ICU communication.',true],
+          ['Revision Sprint: Consent and Procedure','B1','Revisit pre-op and post-op phrasing.',true],
+          ['Revision Sprint: Team Coordination','B1','Refresh interdisciplinary communication patterns.',true],
+          ['Complex Case Presentation','B1+','Present multi-factor clinical cases clearly.',false],
+          ['Differential Diagnosis Discussion','B1+','Support diagnostic discussion with precise terms.',false],
+          ['Adverse Event Debrief','B2','Discuss incidents with formal medical language.',false],
+          ['Care Plan Negotiation','B2','Align treatment plans across departments.',false],
+          ['Family Meeting Facilitation','B2','Lead sensitive meetings with patient families.',false],
+          ['Ethics Committee Communication','B2','Explain cases in formal committee settings.',false],
+          ['Clinical Documentation Precision','B2','Use accurate and concise charting language.',false],
+          ['Shift Leader Communication','B2','Coordinate team priorities during high load.',false],
+          ['Session 3 Capstone Case Round','B2','Lead a full Korean clinical case round.',false]
+        ]}
+      ],
+      'finance-mandarin': [
+        { topic: 'Market Language Fundamentals', lessons: [
+          ['Business Introductions and Titles','A1','Introduce yourself in finance contexts.',false],
+          ['Numbers Money and Percentages','A1','Handle core numeric language in meetings.',false],
+          ['Basic Market Direction Terms','A1+','Describe rising falling and stable trends.',false],
+          ['Revenue and Cost Vocabulary','A1+','Talk about top line and expense basics.',false],
+          ['Simple Client Meeting Phrases','A1+','Run basic opening and closing remarks.',false],
+          ['Calendar and Reporting Deadlines','A2','Set deadlines and reporting schedules.',false],
+          ['Risk and Return Basics','A2','Discuss simple risk-return tradeoffs.',false],
+          ['Investment Product Basics','A2','Name common products and explain basics.',false],
+          ['Portfolio Allocation Terms','A2','Describe basic allocation decisions.',false],
+          ['Market News Summary Skills','A2','Summarize short market updates clearly.',false],
+          ['Simple Due Diligence Phrases','A2+','Use entry-level deal review language.',false],
+          ['Session 1 Analyst Drill','A2+','Practice a short market briefing in Mandarin.',false]
+        ]},
+        { topic: 'Deal Analysis and Client Advisory', lessons: [
+          ['Revision Sprint: Market Basics','A2+','Review trends percentages and market moves.',true],
+          ['Revision Sprint: Reporting Vocabulary','A2+','Refresh deadlines summaries and updates.',true],
+          ['Revision Sprint: Risk and Diligence','A2+','Consolidate risk and due diligence terms.',true],
+          ['Valuation Multiples Discussion','B1','Discuss PE EV and valuation comparisons.',false],
+          ['Earnings Call Key Phrases','B1','Understand and present earnings highlights.',false],
+          ['Credit Risk Communication','B1','Explain borrower and exposure risks.',false],
+          ['M and A Deal Room Language','B1','Collaborate in cross-border deal processes.',false],
+          ['Negotiating Pricing Terms','B1','Discuss valuation gaps and pricing pressure.',false],
+          ['Regulatory Compliance Basics','B1','Use compliance language in client contexts.',false],
+          ['Hedging Strategy Communication','B1+','Explain simple hedge decisions and goals.',false],
+          ['Client Portfolio Recommendation','B1+','Give data-backed recommendation language.',false],
+          ['Session 2 Investment Committee Drill','B1+','Defend a recommendation in committee style.',false]
+        ]},
+        { topic: 'Strategic Finance Communication', lessons: [
+          ['Revision Sprint: Valuation and Earnings','B1+','Review key valuation and earnings terms.',true],
+          ['Revision Sprint: Deal and Risk Language','B1+','Refresh M and A and credit-risk phrases.',true],
+          ['Revision Sprint: Hedging and Compliance','B1+','Reinforce risk-control vocabulary.',true],
+          ['Macro Outlook Presentation','B2','Present macro factors and market impact.',false],
+          ['Cross Border Transaction Structuring','B2','Discuss structures for international deals.',false],
+          ['Treasury and FX Risk Management','B2','Handle advanced currency-risk communication.',false],
+          ['Board Level Financial Briefing','B2','Deliver concise board-facing updates.',false],
+          ['Investor Objection Handling','B2','Address pushback with clear evidence.',false],
+          ['Scenario Stress Testing Language','B2','Discuss downside and stress-case outcomes.',false],
+          ['Crisis Communication in Markets','B2','Communicate calm and action during volatility.',false],
+          ['Mandarin Negotiation Nuance','B2+','Use tone and formality for high-stakes talks.',false],
+          ['Session 3 Capstone Deal Pitch','B2+','Lead a full strategic finance pitch in Mandarin.',false]
+        ]}
+      ],
+      'legal-french': [
+        { topic: 'Legal French Core Structures', lessons: [
+          ['Professional Introductions in Legal Context','A1','Introduce legal role and practice area.',false],
+          ['Contract Parties and Definitions','A1+','Identify parties and defined terms.',false],
+          ['Dates Deadlines and Notice Terms','A1+','Handle deadlines and notice periods.',false],
+          ['Obligation and Permission Language','A1+','Use shall may must style legal phrases.',false],
+          ['Simple Confidentiality Clauses','A2','Read and explain basic NDA clauses.',false],
+          ['Payment and Liability Basics','A2','Discuss payment terms and basic liability.',false],
+          ['Jurisdiction and Governing Law','A2','Use standard governing-law language.',false],
+          ['Basic Negotiation Etiquette','A2','Apply polite formal legal communication.',false],
+          ['Procurement Vocabulary Foundations','A2','Understand tender and bid core terms.',false],
+          ['Internal Legal Memo Phrases','A2+','Draft simple memo-style statements.',false],
+          ['Client Intake Legal Questions','A2+','Ask concise fact-finding questions.',false],
+          ['Session 1 Contract Drill','A2+','Run a short contract review in French.',false]
+        ]},
+        { topic: 'Review Drafting and Negotiation', lessons: [
+          ['Revision Sprint: Clauses and Terms','A2+','Review obligations deadlines and clauses.',true],
+          ['Revision Sprint: Jurisdiction and Liability','A2+','Refresh governing-law and liability terms.',true],
+          ['Revision Sprint: Memo and Intake','A2+','Consolidate legal questioning language.',true],
+          ['Clause Comparison Techniques','B1','Compare and explain clause differences.',false],
+          ['Due Diligence Correspondence','B1','Write and discuss diligence questions.',false],
+          ['Risk Allocation Negotiation','B1','Negotiate indemnity and risk transfer.',false],
+          ['Public Procurement Procedure','B1','Discuss steps in government tender workflows.',false],
+          ['Formal Objection Drafting','B1','Draft polite but firm legal objections.',false],
+          ['Settlement Discussion Language','B1+','Handle early settlement conversation language.',false],
+          ['Cross Border Contract Alignment','B1+','Resolve inconsistencies across jurisdictions.',false],
+          ['Client Advisory Briefing','B1+','Present legal implications to business teams.',false],
+          ['Session 2 Negotiation Simulation','B1+','Conduct a structured French legal negotiation.',false]
+        ]},
+        { topic: 'Advanced Advisory and Dispute Work', lessons: [
+          ['Revision Sprint: Negotiation Building Blocks','B1+','Review comparative and objection phrases.',true],
+          ['Revision Sprint: Procurement and Diligence','B1+','Reinforce tender and due diligence terms.',true],
+          ['Revision Sprint: Settlement and Advisory','B1+','Refresh advisory and settlement language.',true],
+          ['Advanced Contract Redlining','B2','Explain precise edits and legal rationale.',false],
+          ['Arbitration Procedure Vocabulary','B2','Use core terms for arbitration stages.',false],
+          ['Regulatory Counsel Communication','B2','Discuss compliance exposure and remedies.',false],
+          ['High Stakes Client Calls','B2','Lead formal calls with strategic clarity.',false],
+          ['Litigation Strategy Discussion','B2','Discuss claim defense and procedural paths.',false],
+          ['Diplomatic Legal Register','B2+','Use institutional and diplomatic legal tone.',false],
+          ['Executive Legal Risk Summary','B2+','Deliver concise risk summaries for leadership.',false],
+          ['Written Opinion Structuring','B2+','Structure a formal legal opinion in French.',false],
+          ['Session 3 Capstone Counsel Briefing','B2+','Lead a full legal strategy briefing in French.',false]
+        ]}
+      ]
+    };
+
+    var currentUser = null;
+    var activeTrack = 'engineering-german';
+    var activeSession = 0;
+    var progress = {};
+    var activeLessonRef = null;
+    var activeQuiz = [];
+    var quizAnswers = [];
+
+    var TRACK_CONTEXT = {
+      'engineering-german': {
+        field: 'engineering',
+        language: 'German',
+        terms: ['Lieferfrist', 'Spezifikation', 'Toleranz', 'Risikobewertung', 'Qualitaet'],
+        scenario: 'supplier and production communication'
+      },
+      'healthcare-korean': {
+        field: 'healthcare',
+        language: 'Korean',
+        terms: ['환자', '혈압', '안전', '동의서', '중환자'],
+        scenario: 'clinical handover and patient safety communication'
+      },
+      'finance-mandarin': {
+        field: 'finance',
+        language: 'Mandarin',
+        terms: ['尽职调查', '市盈率', '风险', '对冲', '汇率'],
+        scenario: 'market, deal and client communication'
+      },
+      'legal-french': {
+        field: 'legal',
+        language: 'French',
+        terms: ['contrat', 'confidentialite', 'juridiction', 'clause', 'appel d offres'],
+        scenario: 'contract and advisory communication'
+      }
+    };
+
+    function progressKey() {
+      return 'linguaProgress_' + currentUser.email;
+    }
+
+    function loadUser() {
+      var raw = localStorage.getItem('linguaCurrentUser');
+      if (!raw) { window.location.href = 'auth.html'; return null; }
+      try { return JSON.parse(raw); } catch (e) { window.location.href = 'auth.html'; return null; }
+    }
+
+    function loadProgress() {
+      var raw = localStorage.getItem(progressKey());
+      if (!raw) return {};
+      try { return JSON.parse(raw); } catch (e) { return {}; }
+    }
+
+    function saveProgress() {
+      localStorage.setItem(progressKey(), JSON.stringify(progress));
+    }
+
+    function getTrackDoneCount(track) {
+      var key = track + '_done';
+      var arr = progress[key] || [];
+      return arr.length;
+    }
+
+    function ensureTrackProgress(track) {
+      var key = track + '_done';
+      if (!progress[key]) progress[key] = [];
+    }
+
+    function isLessonDone(track, sessionIdx, lessonIdx) {
+      var key = track + '_done';
+      var id = sessionIdx + '-' + lessonIdx;
+      return (progress[key] || []).indexOf(id) !== -1;
+    }
+
+    function setLessonDone(track, sessionIdx, lessonIdx) {
+      var key = track + '_done';
+      ensureTrackProgress(track);
+      var id = sessionIdx + '-' + lessonIdx;
+      if (progress[key].indexOf(id) === -1) progress[key].push(id);
+      saveProgress();
+    }
+
+    function lessonText(track, sessionIdx, lessonIdx) {
+      var lesson = CURRICULUM[track][sessionIdx].lessons[lessonIdx];
+      var sessionTopic = CURRICULUM[track][sessionIdx].topic;
+      var cfg = TRACK_CONTEXT[track];
+      var words = cfg.terms;
+      var w1 = words[(lessonIdx + sessionIdx) % words.length];
+      var w2 = words[(lessonIdx + 2) % words.length];
+      var prev = lessonIdx > 0 ? CURRICULUM[track][sessionIdx].lessons[lessonIdx - 1][0] : null;
+      var continuity = prev ? ('This lesson builds directly on "' + prev + '" so you keep reusing what you learned before.') : 'This is your foundation lesson for the session, so learn the core phrases carefully.';
+      return 'You are learning ' + cfg.language + ' through real ' + cfg.field + ' work. Session topic: "' + sessionTopic + '". In this lesson, "' + lesson[0] + '", you practice phrases for ' + cfg.scenario + ' using terms like "' + w1 + '" and "' + w2 + '". ' + continuity + ' Your goal is to communicate professionally, not generic travel language.';
+    }
+
+    function makeOptions(correctText, d1, d2, correctPos) {
+      var opts = [d1, d2, correctText];
+      if (correctPos === 0) opts = [correctText, d1, d2];
+      if (correctPos === 1) opts = [d1, correctText, d2];
+      return { options: opts, answer: correctPos };
+    }
+
+    function buildQuiz(track, sessionIdx, lessonIdx) {
+      var lesson = CURRICULUM[track][sessionIdx].lessons[lessonIdx];
+      var cfg = TRACK_CONTEXT[track];
+      var words = cfg.terms;
+      var w1 = words[(lessonIdx + 1) % words.length];
+      var w2 = words[(lessonIdx + 3) % words.length];
+      var prev = lessonIdx > 0 ? CURRICULUM[track][sessionIdx].lessons[lessonIdx - 1][0] : 'session foundation';
+      var p0 = lessonIdx % 3;
+      var p1 = (lessonIdx + 1) % 3;
+      var p2 = (lessonIdx + 2) % 3;
+      var q0 = makeOptions(
+        'Use ' + cfg.language + ' in a real ' + cfg.field + ' work situation related to "' + lesson[0] + '".',
+        'Memorize random travel phrases unrelated to work.',
+        'Skip context and only translate single words.',
+        p0
+      );
+      var q1 = makeOptions(
+        'Connect this lesson with previous lesson "' + prev + '" to keep continuity.',
+        'Treat every lesson as isolated and ignore previous vocabulary.',
+        'Switch to a different profession context in the middle of training.',
+        p1
+      );
+      var q2 = makeOptions(
+        'Apply the professional term "' + w1 + '" in the correct ' + cfg.field + ' scenario.',
+        'Replace "' + w1 + '" with generic tourist expressions.',
+        'Avoid all field-specific terms such as "' + w2 + '".',
+        p2
+      );
+      return [
+        {
+          q: 'What is the main goal of this lesson?',
+          options: q0.options,
+          a: q0.answer
+        },
+        {
+          q: 'How should this lesson connect with previous learning?',
+          options: q1.options,
+          a: q1.answer
+        },
+        {
+          q: 'Which approach matches LinguaProAI professional learning style?',
+          options: q2.options,
+          a: q2.answer
+        }
+      ];
+    }
+
+    function openLesson(sessionIdx, lessonIdx) {
+      activeLessonRef = { sessionIdx: sessionIdx, lessonIdx: lessonIdx };
+      activeQuiz = buildQuiz(activeTrack, sessionIdx, lessonIdx);
+      quizAnswers = [-1, -1, -1];
+      document.getElementById('lessonModal').classList.add('show');
+      renderLessonPlayer();
+    }
+
+    function closeLesson() {
+      document.getElementById('lessonModal').classList.remove('show');
+    }
+
+    function answerQuestion(qIdx, optIdx) {
+      quizAnswers[qIdx] = optIdx;
+      renderLessonPlayer();
+    }
+
+    function canFinishLesson() {
+      for (var i = 0; i < quizAnswers.length; i++) if (quizAnswers[i] === -1) return false;
+      return true;
+    }
+
+    function quizScore() {
+      var s = 0;
+      for (var i = 0; i < activeQuiz.length; i++) if (quizAnswers[i] === activeQuiz[i].a) s++;
+      return s;
+    }
+
+    function completeLessonFromQuiz() {
+      if (!activeLessonRef || !canFinishLesson()) return;
+      setLessonDone(activeTrack, activeLessonRef.sessionIdx, activeLessonRef.lessonIdx);
+      if (activeLessonRef.lessonIdx === 11 && activeSession < 2) activeSession = activeSession + 1;
+      renderAll();
+      closeLesson();
+    }
+
+    function renderLessonPlayer() {
+      var box = document.getElementById('lessonPlayer');
+      if (!activeLessonRef) { box.className = 'player'; box.innerHTML = ''; return; }
+      var lesson = CURRICULUM[activeTrack][activeLessonRef.sessionIdx].lessons[activeLessonRef.lessonIdx];
+      var html = '<h3>Session ' + (activeLessonRef.sessionIdx + 1) + ' · Lesson ' + (activeLessonRef.lessonIdx + 1) + ': ' + lesson[0] + '</h3>';
+      html += '<p>' + lessonText(activeTrack, activeLessonRef.sessionIdx, activeLessonRef.lessonIdx) + '</p>';
+      for (var i = 0; i < activeQuiz.length; i++) {
+        html += '<div class="qbox"><div class="qtitle">Test ' + (i + 1) + ': ' + activeQuiz[i].q + '</div><div class="opts">';
+        for (var j = 0; j < activeQuiz[i].options.length; j++) {
+          var cls = 'opt';
+          if (quizAnswers[i] !== -1) {
+            if (j === activeQuiz[i].a) cls += ' good';
+            else if (j === quizAnswers[i]) cls += ' bad';
+          }
+          html += '<button class="' + cls + '" type="button" onclick="answerQuestion(' + i + ',' + j + ')">' + activeQuiz[i].options[j] + '</button>';
+        }
+        html += '</div></div>';
+      }
+      var ready = canFinishLesson();
+      html += '<div class="player-foot"><span class="feedback">' + (ready ? ('Score: ' + quizScore() + '/3. Click complete to continue.') : 'Answer all 3 tests to complete this lesson.') + '</span>';
+      html += '<button class="finish-btn" type="button" onclick="completeLessonFromQuiz()" ' + (ready ? '' : 'disabled') + '>Complete lesson</button></div>';
+      box.className = 'player show';
+      box.innerHTML = html;
+    }
+
+    function sessionUnlocked(track, sessionIdx) {
+      if (sessionIdx === 0) return true;
+      var done = getTrackDoneCount(track);
+      return done >= (sessionIdx * 12);
+    }
+
+    function getCurrentPointer(track) {
+      var done = getTrackDoneCount(track);
+      var session = Math.min(2, Math.floor(done / 12));
+      var lesson = Math.min(11, done % 12);
+      if (done >= 36) return { session: 2, lesson: 11, complete: true };
+      return { session: session, lesson: lesson, complete: false };
+    }
+
+    function renderHeader() {
+      document.getElementById('welcome').textContent = 'Welcome, ' + (currentUser.name || 'Professional');
+      document.getElementById('emailVal').textContent = currentUser.email || '-';
+      document.getElementById('trackVal').textContent = TRACK_LABELS[activeTrack];
+      document.getElementById('progressVal').textContent = getTrackDoneCount(activeTrack) + ' / 36 lessons';
+      var ptr = getCurrentPointer(activeTrack);
+      document.getElementById('currentVal').textContent = ptr.complete ? 'All sessions completed' : ('Session ' + (ptr.session + 1) + ', Lesson ' + (ptr.lesson + 1));
+    }
+
+    function renderSessions() {
+      var box = document.getElementById('sessions');
+      var sessions = CURRICULUM[activeTrack];
+      box.innerHTML = '';
+      sessions.forEach(function (s, idx) {
+        var doneCount = 0;
+        for (var i = 0; i < 12; i++) if (isLessonDone(activeTrack, idx, i)) doneCount++;
+        var unlocked = sessionUnlocked(activeTrack, idx);
+        var div = document.createElement('div');
+        div.className = 'session' + (activeSession === idx ? ' active' : '') + (unlocked ? '' : ' locked');
+        div.innerHTML = '<div class="st">Session ' + (idx + 1) + '</div><div class="sn">' + s.topic + '</div><div class="sd">' + doneCount + ' / 12 lessons complete</div>';
+        div.onclick = function () { if (!unlocked) return; activeSession = idx; activeLessonRef = null; renderAll(); };
+        box.appendChild(div);
+      });
+    }
+
+    function renderLessons() {
+      var box = document.getElementById('lessons');
+      box.innerHTML = '';
+      var lessons = CURRICULUM[activeTrack][activeSession].lessons;
+      lessons.forEach(function (ls, idx) {
+        var done = isLessonDone(activeTrack, activeSession, idx);
+        var div = document.createElement('div');
+        div.className = 'lesson' + (done ? ' done' : '');
+        div.innerHTML =
+          '<div class="lesson-head">' +
+            '<div class="lesson-title">Lesson ' + (idx + 1) + ': ' + ls[0] + '</div>' +
+            '<div style="display:flex;gap:.35rem;align-items:center">' +
+              '<span class="pill' + (ls[3] ? ' rev' : '') + '">' + (ls[3] ? 'Revision' : ls[1]) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<p class="lesson-note">' + ls[2] + '</p>' +
+          '<div class="lesson-foot">' +
+            '<span class="small">' + (done ? 'Completed' : 'Not completed yet') + '</span>' +
+            '<button class="mark" type="button">' + (done ? 'Review lesson' : 'Start lesson') + '</button>' +
+          '</div>';
+        div.querySelector('.mark').onclick = function () {
+          openLesson(activeSession, idx);
+        };
+        box.appendChild(div);
+      });
+    }
+
+    function persistTrack(newTrack) {
+      currentUser.track = newTrack;
+      localStorage.setItem('linguaCurrentUser', JSON.stringify(currentUser));
+      var users = JSON.parse(localStorage.getItem('linguaUsers') || '[]');
+      users = users.map(function (u) {
+        if (u.email === currentUser.email) u.track = newTrack;
+        return u;
+      });
+      localStorage.setItem('linguaUsers', JSON.stringify(users));
+    }
+
+    function renderAll() {
+      var ptr = getCurrentPointer(activeTrack);
+      if (!sessionUnlocked(activeTrack, activeSession)) activeSession = ptr.session;
+      renderHeader();
+      renderSessions();
+      renderLessons();
+      renderLessonPlayer();
+    }
+
+    document.getElementById('lessonModal').addEventListener('click', function (e) {
+      if (e.target.id === 'lessonModal') closeLesson();
+    });
+
+    function init() {
+      currentUser = loadUser();
+      if (!currentUser) return;
+      progress = loadProgress();
+      activeTrack = currentUser.track || 'engineering-german';
+      ensureTrackProgress(activeTrack);
+      document.getElementById('trackSelect').value = activeTrack;
+      document.getElementById('trackSelect').addEventListener('change', function (e) {
+        activeTrack = e.target.value;
+        ensureTrackProgress(activeTrack);
+        activeSession = Math.min(2, Math.floor(getTrackDoneCount(activeTrack) / 12));
+        activeLessonRef = null;
+        persistTrack(activeTrack);
+        renderAll();
+      });
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        localStorage.removeItem('linguaCurrentUser');
+        window.location.href = 'auth.html';
+      });
+      activeSession = Math.min(2, Math.floor(getTrackDoneCount(activeTrack) / 12));
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>

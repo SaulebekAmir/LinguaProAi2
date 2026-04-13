@@ -1,0 +1,11 @@
+{
+  "name": "linguaproai-agents",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "agent:curriculum": "node agents/curriculum-agent.js",
+    "agent:webdev": "node agents/webdev-agent.js",
+    "agent:run": "node agents/coordinator.js"
+  }
+}
